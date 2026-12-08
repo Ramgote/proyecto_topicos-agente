@@ -23,13 +23,14 @@ RAIZ_BACKEND = Path(__file__).resolve().parent.parent.parent
 # (sin SERIAL ni JSONB). Solo se usa cuando se trabaja sin Docker.
 ESQUEMA_SQLITE = """
 CREATE TABLE IF NOT EXISTS productos (
-    sku        TEXT PRIMARY KEY,
-    nombre     TEXT NOT NULL,
-    categoria  TEXT NOT NULL,
-    talla      TEXT,
-    color      TEXT,
-    precio     REAL NOT NULL CHECK (precio >= 0),
-    stock      INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
+    sku             TEXT PRIMARY KEY,
+    nombre          TEXT NOT NULL,
+    categoria       TEXT NOT NULL,
+    talla           TEXT,
+    color           TEXT,
+    precio          REAL NOT NULL CHECK (precio >= 0),
+    costo_unitario  REAL NOT NULL DEFAULT 0 CHECK (costo_unitario >= 0),
+    stock           INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
 );
 CREATE TABLE IF NOT EXISTS ventas (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -117,6 +118,40 @@ class _Transaccion:
             self._conexion.executemany(sql, filas)
 
 
+def _migrar_costo_unitario_sqlite(conn: sqlite3.Connection) -> None:
+    """Agrega la columna costo_unitario en SQLite si la tabla productos ya existía sin ella."""
+    columnas = {fila[1] for fila in conn.execute("PRAGMA table_info(productos)").fetchall()}
+    if columnas and "costo_unitario" not in columnas:
+        conn.execute(
+            "ALTER TABLE productos ADD COLUMN costo_unitario REAL NOT NULL DEFAULT 0 CHECK (costo_unitario >= 0)"
+        )
+
+
+def _migrar_costo_unitario_postgres(conn: Any) -> None:
+    """Agrega la columna costo_unitario en PostgreSQL si la tabla productos ya existía sin ella."""
+    conn.execute(
+        "ALTER TABLE productos ADD COLUMN IF NOT EXISTS "
+        "costo_unitario NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (costo_unitario >= 0)"
+    )
+
+
+def asegurar_esquema_productos() -> None:
+    """Garantiza la existencia de la columna costo_unitario en bases ya inicializadas."""
+    if usa_postgres():
+        import psycopg
+
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=3) as conn:
+            _migrar_costo_unitario_postgres(conn)
+        return
+
+    ruta = ruta_sqlite()
+    if not ruta.is_file():
+        return
+    with sqlite3.connect(ruta) as conn:
+        _migrar_costo_unitario_sqlite(conn)
+        conn.commit()
+
+
 @contextmanager
 def transaccion():
     """Abre una transacción: si algo falla dentro del bloque, no se guarda nada.
@@ -130,6 +165,7 @@ def transaccion():
 
         # Al salir del "with" sin errores psycopg hace COMMIT; con error, ROLLBACK
         with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=3) as conn:
+            _migrar_costo_unitario_postgres(conn)
             yield _Transaccion(conn)
         return
 
@@ -139,6 +175,7 @@ def transaccion():
     try:
         conn.execute("PRAGMA foreign_keys = ON")  # SQLite no valida claves foráneas por defecto
         conn.executescript(ESQUEMA_SQLITE)  # crea las tablas si es la primera vez
+        _migrar_costo_unitario_sqlite(conn)
         yield _Transaccion(conn)
         conn.commit()
     except Exception:

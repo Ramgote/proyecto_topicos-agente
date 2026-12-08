@@ -7,10 +7,13 @@ import AdminMetricsModal from './components/AdminMetricsModal.jsx'
 import InventarioMetricas from './components/InventarioMetricas.jsx'
 import { procesarConsultaNLP } from './utils/nlpSimulator.js'
 import { enviarMensajeChat, verificarSaludApi } from './api/client.js'
+import { consultarAgentePrecios, resolverSolicitudPrecio } from './api/agentePrecios.js'
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState('coleccion')
+  const [modoChat, setModoChat] = useState('cliente')
   const [isDrawerOpen, setIsDrawerOpen] = useState(true)
+  const [agentResult, setAgentResult] = useState(null)
   const [showMetricsModal, setShowMetricsModal] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [isApiOnline, setIsApiOnline] = useState(false)
@@ -50,6 +53,31 @@ export default function App() {
     setIsProcessing(true)
 
     try {
+      if (modoChat === 'admin_precios') {
+        const res = await consultarAgentePrecios(texto, 'admin-web')
+        if (!res.ok) {
+          if (assistantRef.current) {
+            assistantRef.current.addAssistantReply(`⚠️ ${res.error}`)
+          }
+          return
+        }
+        const data = res.data
+        setAgentResult({
+          consulta: texto,
+          ...data,
+          resolucion: null
+        })
+        setIsDrawerOpen(true)
+        if (assistantRef.current) {
+          assistantRef.current.addAssistantReply(data.respuesta_texto, {
+            estado: data.estado,
+            solicitudId: data.solicitud_aprobacion?.id_solicitud || null,
+            trazaHerramientas: data.traza_herramientas || []
+          })
+        }
+        return
+      }
+
       // Invocar cliente API (con fallback automático al motor NLP cliente)
       const result = await enviarMensajeChat(texto, 'cliente')
       
@@ -73,6 +101,31 @@ export default function App() {
       }
     } catch (err) {
       console.error('Error al procesar mensaje:', err)
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  async function handleResolveApproval(payload) {
+    setIsProcessing(true)
+    try {
+      const res = await resolverSolicitudPrecio(payload)
+      if (!res.ok) {
+        if (assistantRef.current) {
+          assistantRef.current.addAssistantReply(`⚠️ ${res.error}`)
+        }
+        return
+      }
+      const data = res.data
+      const resolucion = {
+        estado: data.estado,
+        auditoria_id: data.auditoria_id
+      }
+      setAgentResult(prev => (prev ? { ...prev, resolucion } : prev))
+      if (assistantRef.current) {
+        assistantRef.current.markApprovalResolved(payload.id_solicitud, resolucion)
+        assistantRef.current.addAssistantReply(data.respuesta_texto)
+      }
     } finally {
       setIsProcessing(false)
     }
@@ -120,15 +173,21 @@ export default function App() {
             ref={assistantRef}
             latestAnalysis={currentAnalysis}
             isProcessing={isProcessing}
+            modoChat={modoChat}
+            onChangeModoChat={setModoChat}
             onSendMessage={handleUserMessage}
+            onOpenDrawer={() => setIsDrawerOpen(true)}
             onToggleDrawer={toggleDrawer}
           />
         </section>
 
-        {/* RIGHT SECTION: NLP Pipeline Glassmorphism Panel (con botón de recorrer "<") */}
+        {/* RIGHT SECTION: NLP Pipeline (Cliente) / Resultados y Trazas (Admin Precios) */}
         <NlpPipelineDrawer 
           isOpen={isDrawerOpen}
           currentAnalysis={currentAnalysis}
+          modoChat={modoChat}
+          agentResult={agentResult}
+          onResolveApproval={handleResolveApproval}
           onToggle={toggleDrawer}
         />
       </main>

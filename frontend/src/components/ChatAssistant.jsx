@@ -2,10 +2,28 @@ import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } f
 import AssistantOrb from './AssistantOrb.jsx'
 import { PROMPT_PRESETS } from '../data/mockData.js'
 
+const ADMIN_PRICE_PRESETS = [
+  {
+    label: 'Consultar Inventario',
+    text: 'Muéstrame los productos de la categoría pantalones con su precio y margen actual'
+  },
+  {
+    label: 'Descuento Menor (5%)',
+    text: 'Aplica un 5% de descuento al producto J-32-N por campaña puntual'
+  },
+  {
+    label: 'Liquidación Categoría (25% HITL)',
+    text: 'Aplica un 25% de descuento en toda la categoría pantalones para liquidar stock'
+  }
+]
+
 const ChatAssistant = forwardRef(function ChatAssistant({
   latestAnalysis = null,
   isProcessing = false,
+  modoChat = 'cliente',
+  onChangeModoChat,
   onSendMessage,
+  onOpenDrawer,
   onToggleDrawer
 }, ref) {
   const [inputText, setInputText] = useState('')
@@ -28,7 +46,7 @@ const ChatAssistant = forwardRef(function ChatAssistant({
   ])
 
   useImperativeHandle(ref, () => ({
-    addAssistantReply: (replyText) => {
+    addAssistantReply: (replyText, extra = {}) => {
       const now = new Date()
       const timeStr = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`
       setMessages(prev => [
@@ -36,9 +54,18 @@ const ChatAssistant = forwardRef(function ChatAssistant({
         {
           sender: 'assistant',
           text: replyText,
-          time: timeStr
+          time: timeStr,
+          estado: extra.estado || null,
+          solicitudId: extra.solicitudId || null,
+          trazaHerramientas: extra.trazaHerramientas || null,
+          resolucion: null
         }
       ])
+    },
+    markApprovalResolved: (solicitudId, resolucion) => {
+      setMessages(prev => prev.map((m) => (
+        m.solicitudId && m.solicitudId === solicitudId ? { ...m, resolucion } : m
+      )))
     },
     setInput: (txt) => {
       setInputText(txt)
@@ -176,8 +203,29 @@ const ChatAssistant = forwardRef(function ChatAssistant({
       {/* Center Section Header */}
       <div className="assistant-header">
         <div className="center-tag">CENTER SECTION</div>
-        <h2 className="assistant-title">Floating luxury VIP Voice &amp; Chat Assistant</h2>
-        <p className="assistant-subtitle">Inteligencia Artificial Conversacional con Pipeline NLP Transparente (React 18)</p>
+        <h2 className="assistant-title">
+          {modoChat === 'admin_precios'
+            ? 'Agente Administrador de Precios (HITL)'
+            : 'VIP Voice & Chat Assistant'}
+        </h2>
+
+        {/* Selector de modo: Concierge Cliente / Admin Precios */}
+        <div className="chat-mode-switcher" role="tablist" aria-label="Modo del asistente">
+          <button
+            type="button"
+            className={`mode-pill-btn ${modoChat === 'cliente' ? 'active' : ''}`}
+            onClick={() => onChangeModoChat && onChangeModoChat('cliente')}
+          >
+            Concierge Cliente
+          </button>
+          <button
+            type="button"
+            className={`mode-pill-btn ${modoChat === 'admin_precios' ? 'active' : ''}`}
+            onClick={() => onChangeModoChat && onChangeModoChat('admin_precios')}
+          >
+            Admin Precios (Agente)
+          </button>
+        </div>
       </div>
 
       {/* Floating Iridescent Glowing Orb */}
@@ -192,7 +240,7 @@ const ChatAssistant = forwardRef(function ChatAssistant({
       <div className="presets-bar">
         <span className="preset-label">Probar con:</span>
         <div className="preset-chips">
-          {PROMPT_PRESETS.map(preset => (
+          {(modoChat === 'admin_precios' ? ADMIN_PRICE_PRESETS : PROMPT_PRESETS).map(preset => (
             <button 
               key={preset.label}
               type="button"
@@ -239,6 +287,33 @@ const ChatAssistant = forwardRef(function ChatAssistant({
                     </button>
                   </div>
                   <p className="bubble-text">{msg.text}</p>
+                  {msg.trazaHerramientas && msg.trazaHerramientas.length > 0 && (
+                    <div className="agent-tools-trace">
+                      Tools: {msg.trazaHerramientas.join(' → ')}
+                    </div>
+                  )}
+                  {msg.estado === 'PENDIENTE_APROBACION' && !msg.resolucion && (
+                    <div className="agent-chat-notice is-pending">
+                      <span>⚠ Pendiente de aprobación — revisar panel derecho</span>
+                      {onOpenDrawer && (
+                        <button
+                          type="button"
+                          className="agent-notice-link"
+                          onClick={onOpenDrawer}
+                        >
+                          Ver panel ›
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {msg.resolucion && (
+                    <div className={`agent-chat-notice ${msg.resolucion.estado === 'APROBADO' ? 'is-approved' : 'is-rejected'}`}>
+                      <span>
+                        {msg.resolucion.estado}
+                        {msg.resolucion.auditoria_id ? ` · Auditoría: ${msg.resolucion.auditoria_id}` : ''}
+                      </span>
+                    </div>
+                  )}
                   <span className="bubble-time">{msg.time}</span>
                 </div>
               </div>
@@ -257,8 +332,8 @@ const ChatAssistant = forwardRef(function ChatAssistant({
         )}
       </div>
 
-      {/* NLP Entity & Intent Breakdown Card (Exacto como en la Imagen 2) */}
-      {latestAnalysis && (
+      {/* NLP Entity & Intent Breakdown Card (Solo en modo Concierge Cliente) */}
+      {modoChat === 'cliente' && latestAnalysis && (
         <div className="nlp-breakdown-card fade-in">
           <div className="breakdown-header">
             <div className="breakdown-title-row">
@@ -328,7 +403,11 @@ const ChatAssistant = forwardRef(function ChatAssistant({
           onChange={(e) => setInputText(e.target.value)}
           type="text" 
           className="chat-input-field" 
-          placeholder="Escribe tu consulta (ej. ¿Tienen jeans en talla 32 disponibles?)..." 
+          placeholder={
+            modoChat === 'admin_precios'
+              ? 'Instrucción de precios (ej. Aplica 25% de descuento a pantalones)...'
+              : 'Escribe tu consulta (ej. ¿Tienen jeans en talla 32 disponibles?)...'
+          } 
           disabled={isProcessing}
         />
 

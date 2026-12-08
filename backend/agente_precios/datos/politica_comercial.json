@@ -1,0 +1,6 @@
+{
+  "descuento_automatico_maximo_porcentaje": 10.0,
+  "cantidad_maxima_productos_automaticos": 2,
+  "margen_minimo_permitido_porcentaje": 15.0,
+  "monto_impacto_maximo_automatico": 200.0
+}

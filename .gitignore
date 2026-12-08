@@ -227,5 +227,10 @@ backend/artifacts/*.joblib
 # Base de datos SQLite de la tienda (se regenera con el importador)
 database/*.db
 
+# Estado en ejecución del Agente de Precios (puntos de control y bitácora local)
+backend/agente_precios/datos/puntos_control/*.json
+backend/agente_precios/datos/auditoria_precios.jsonl
+backend/agente_precios/datos/trazas_ejecucion.jsonl
+
 # Frontend (Node)
 node_modules/

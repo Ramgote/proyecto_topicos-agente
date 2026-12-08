@@ -32,6 +32,11 @@ services:
     container_name: asistente-backend
     environment:
       DATABASE_URL: postgresql://tienda:tienda@db:5432/tienda
+      LLM_PROVEEDOR: ${LLM_PROVEEDOR:-auto}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
     ports:
       - "8000:8000"
     volumes:

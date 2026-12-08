@@ -1,0 +1,51 @@
+sku,nombre,categoria,talla,color,precio,costo_unitario,stock
+JEA-SLI-32-NEG,Jean Slim Raw,pantalones,32,negro,200.00,100.00,4
+JEA-SLI-34-NEG,Jean Slim Raw,pantalones,34,negro,200.00,100.00,6
+JEA-REC-32-AZU,Jean Recto Clásico,pantalones,32,azul,220.00,115.00,12
+JEA-REC-34-AZU,Jean Recto Clásico,pantalones,34,azul,220.00,175.00,15
+PAN-CHI-30-BEI,Pantalón Chino Slim,pantalones,30,beige,180.00,95.00,22
+PAN-CHI-32-BEI,Pantalón Chino Slim,pantalones,32,beige,180.00,145.00,25
+PAN-VES-34-GRI,Pantalón de Vestir Lana,pantalones,34,gris,280.00,150.00,8
+PAN-CAR-32-VER,Pantalón Cargo Urbano,pantalones,32,verde,210.00,110.00,18
+POL-BAS-S-BLA,Polera Básica Algodón,poleras,S,blanco,80.00,35.00,20
+POL-BAS-M-BLA,Polera Básica Algodón,poleras,M,blanco,80.00,35.00,30
+POL-BAS-L-NEG,Polera Básica Algodón,poleras,L,negro,80.00,35.00,28
+POL-EST-M-NEG,Polera Estampada Tokio,poleras,M,negro,110.00,55.00,14
+POL-EST-L-GRI,Polera Estampada Tokio,poleras,L,gris,110.00,88.00,12
+POL-OVE-M-CRE,Polera Oversize Heavy,poleras,M,crema,130.00,65.00,24
+POL-HEN-L-AZU,Polera Henley Manga Larga,poleras,L,azul,140.00,112.00,9
+CAM-LIN-M-BLA,Camisa Lino Orgánico,camisas,M,blanco,290.00,145.00,5
+CAM-LIN-L-BLA,Camisa Lino Orgánico,camisas,L,blanco,290.00,145.00,8
+CAM-OXF-M-AZU,Camisa Oxford Clásica,camisas,M,azul,240.00,190.00,16
+CAM-OXF-L-CEL,Camisa Oxford Clásica,camisas,L,celeste,240.00,130.00,21
+CAM-POP-S-ROS,Camisa Popelina Slim,camisas,S,rosado,220.00,110.00,11
+CAM-FRA-XL-ROJ,Camisa Franela Cuadros,camisas,XL,rojo,250.00,200.00,14
+ABR-TRE-M-CAM,Trench Coat Gabardina,abrigos,M,camel,890.00,450.00,4
+ABR-TRE-L-CAM,Trench Coat Gabardina,abrigos,L,camel,890.00,450.00,3
+ABR-CHA-L-NEG,Chaqueta Biker Cuero,abrigos,L,negro,680.00,540.00,6
+ABR-CHA-M-CAF,Chaqueta Biker Cuero,abrigos,M,café,680.00,380.00,5
+ABR-PAR-M-VER,Parka Térmica Impermeable,abrigos,M,verde,520.00,270.00,20
+ABR-SOB-L-GRI,Sobretodo Lana Merino,abrigos,L,gris,750.00,600.00,7
+BLA-SAS-M-NEG,Blazer Sastrería Lana,blazers,M,negro,650.00,330.00,4
+BLA-SAS-L-NEG,Blazer Sastrería Lana,blazers,L,negro,650.00,330.00,3
+BLA-LIN-M-BEI,Blazer Lino Verano,blazers,M,beige,480.00,385.00,10
+BLA-CRU-S-AZU,Blazer Cruzado Marino,blazers,S,azul,590.00,310.00,6
+BLA-TER-L-GRI,Blazer Terciopelo Noche,blazers,L,gris,620.00,490.00,5
+VES-SED-S-VER,Vestido Seda Satén,vestidos,S,verde,520.00,260.00,3
+VES-SED-M-VER,Vestido Seda Satén,vestidos,M,verde,520.00,260.00,6
+VES-FLO-S-ROJ,Vestido Midi Floreado,vestidos,S,rojo,310.00,155.00,22
+VES-FLO-M-ROJ,Vestido Midi Floreado,vestidos,M,rojo,310.00,250.00,18
+VES-NOC-M-NEG,Vestido Cóctel Negro,vestidos,M,negro,440.00,220.00,9
+VES-LIN-L-BLA,Vestido Camisero Lino,vestidos,L,blanco,340.00,272.00,15
+CHO-CAS-M-BEI,Chompa Cashmere Cuello Redondo,chompas,M,beige,450.00,225.00,6
+CHO-CAS-L-BEI,Chompa Cashmere Cuello Redondo,chompas,L,beige,450.00,225.00,8
+CHO-CAR-M-GRI,Cardigan Punto Fino,chompas,M,gris,320.00,256.00,19
+CHO-CUE-S-NEG,Chompa Cuello Alto Lana,chompas,S,negro,290.00,145.00,24
+CHO-CUE-M-NEG,Chompa Cuello Alto Lana,chompas,M,negro,290.00,145.00,21
+CHO-OVE-L-MOR,Sweater Trenzado Oversize,chompas,L,morado,310.00,248.00,11
+CAL-BOT-38-NEG,Botines Chelsea Cuero,calzado,38,negro,420.00,210.00,7
+CAL-BOT-40-CAF,Botines Chelsea Cuero,calzado,40,café,420.00,336.00,12
+CAL-ZAP-39-BLA,Zapatillas Minimalistas Piel,calzado,39,blanco,350.00,175.00,26
+CAL-ZAP-41-BLA,Zapatillas Minimalistas Piel,calzado,41,blanco,350.00,175.00,20
+CAL-MOC-40-NEG,Mocasines Clásicos Ante,calzado,40,negro,380.00,305.00,9
+CAL-SAN-37-BEI,Sandalias Tacón Medio,calzado,37,beige,290.00,145.00,14

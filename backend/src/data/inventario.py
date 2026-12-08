@@ -134,13 +134,15 @@ def _validar_productos(tabla: pd.DataFrame) -> Tuple[List[tuple], List[Dict[str,
             if not sku or not nombre or not categoria:
                 raise ValueError("faltan sku, nombre o categoria")
             precio = _numero(fila.get("precio"))
+            costo_txt = _texto(fila.get("costo_unitario"))
+            costo_unitario = _numero(costo_txt) if costo_txt else round(precio * 0.60, 2)
             stock_txt = _texto(fila.get("stock"))
             stock = int(_numero(stock_txt)) if stock_txt else 0  # sin stock informado -> 0
-            if precio < 0 or stock < 0:
-                raise ValueError("precio y stock no pueden ser negativos")
+            if precio < 0 or costo_unitario < 0 or stock < 0:
+                raise ValueError("precio, costo_unitario y stock no pueden ser negativos")
             talla = _texto(fila.get("talla")).upper() or None
             color = _texto(fila.get("color")).lower() or None
-            validas[sku] = (sku, nombre, categoria, talla, color, round(precio, 2), stock)
+            validas[sku] = (sku, nombre, categoria, talla, color, round(precio, 2), round(costo_unitario, 2), stock)
         except ValueError as exc:
             errores.append({"fila": i, "motivo": str(exc)})
     return list(validas.values()), errores
@@ -204,10 +206,21 @@ def datos_tienda() -> Optional[Dict[str, str]]:
 def productos_en_base() -> List[Dict[str, Any]]:
     """Todos los productos del catálogo (lista vacía si la base no está disponible)."""
     try:
-        filas = consultar("SELECT sku, nombre, categoria, talla, color, precio, stock FROM productos")
+        filas = consultar("SELECT sku, nombre, categoria, talla, color, precio, costo_unitario, stock FROM productos")
     except Exception:
-        return []
-    return [dict(f, precio=float(f["precio"]), stock=int(f["stock"])) for f in filas]
+        try:
+            filas = consultar("SELECT sku, nombre, categoria, talla, color, precio, stock FROM productos")
+        except Exception:
+            return []
+    return [
+        dict(
+            f,
+            precio=float(f["precio"]),
+            costo_unitario=float(f.get("costo_unitario") or 0.0),
+            stock=int(f["stock"]),
+        )
+        for f in filas
+    ]
 
 
 def productos_recomendados(limite: int = 300) -> List[Dict[str, Any]]:
@@ -288,10 +301,11 @@ def importar_tablas(hojas: List[Tuple[str, pd.DataFrame]], reemplazar: bool = Fa
             filas, errores = _validar_productos(tabla)
             # ON CONFLICT: si el sku ya existe se actualiza en lugar de duplicarse
             t.ejecutar_muchos(
-                "INSERT INTO productos (sku, nombre, categoria, talla, color, precio, stock) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "INSERT INTO productos (sku, nombre, categoria, talla, color, precio, costo_unitario, stock) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT (sku) DO UPDATE SET nombre = excluded.nombre, categoria = excluded.categoria, "
-                "talla = excluded.talla, color = excluded.color, precio = excluded.precio, stock = excluded.stock",
+                "talla = excluded.talla, color = excluded.color, precio = excluded.precio, "
+                "costo_unitario = excluded.costo_unitario, stock = excluded.stock",
                 filas,
             )
             skus |= {f[0] for f in filas}

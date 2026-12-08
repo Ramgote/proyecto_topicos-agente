@@ -1,8 +1,12 @@
 import React from 'react'
+import AgentResultsPanel from './AgentResultsPanel.jsx'
 
 export default function NlpPipelineDrawer({
   isOpen = true,
   currentAnalysis,
+  modoChat = 'cliente',
+  agentResult = null,
+  onResolveApproval,
   onToggle
 }) {
   const analysis = currentAnalysis || {
@@ -42,21 +46,36 @@ export default function NlpPipelineDrawer({
     { intencion: 'envios', probabilidad: 0.002 }
   ]
 
+  const esModoAgente = modoChat === 'admin_precios'
+
   return (
-    <aside className={`nlp-drawer glass-drawer ${isOpen ? 'is-open' : ''}`}>
+    <aside className={`nlp-drawer glass-drawer ${isOpen ? 'is-open' : ''} ${esModoAgente ? 'is-agent-mode' : ''}`}>
       {/* Botón de recorrer "<" para alternar / expandir el panel */}
       <button 
         type="button"
         className={`recorrer-toggle-btn ${isOpen ? 'panel-open' : ''}`}
         onClick={onToggle}
-        title={isOpen ? 'Ocultar panel de pipeline' : 'Recorrer y ver Cómo se procesa el texto'}
+        title={isOpen ? 'Ocultar panel lateral' : (esModoAgente ? 'Abrir resultados del agente' : 'Recorrer y ver Cómo se procesa el texto')}
       >
         <span className="recorrer-icon">{isOpen ? '›' : '‹'}</span>
-        {!isOpen && <span className="vertical-text">COMO SE PROCESA EL TEXTO</span>}
+        {!isOpen && (
+          <span className="vertical-text">
+            {esModoAgente ? 'RESULTADOS DEL AGENTE' : 'COMO SE PROCESA EL TEXTO'}
+          </span>
+        )}
       </button>
 
-      {/* Contenido del Panel Glassmorphism (Imagen 3) */}
-      {isOpen && (
+      {/* Modo Agente: muestra resultados, tablas y tarjeta HITL en el panel derecho */}
+      {isOpen && esModoAgente && (
+        <AgentResultsPanel
+          agentResult={agentResult}
+          onToggle={onToggle}
+          onResolveApproval={onResolveApproval}
+        />
+      )}
+
+      {/* Modo Cliente: mantiene intacto el NLP Pipeline Glassmorphism Panel */}
+      {isOpen && !esModoAgente && (
         <div className="drawer-inner">
           {/* Header del Panel */}
           <div className="panel-header">
